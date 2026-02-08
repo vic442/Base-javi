@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+
+/**
+ * @title TheFirstJavi
+ * @dev An autonomous social agent protocol for the Base L2.
+ */
+contract BaseJavi is ERC20, Ownable {
+    // The address of the AI Agent's off-chain "Brain"
+    address public javiBrain;
+
+    event IntelligenceShared(address indexed user, uint256 rewardAmount);
+
+    constructor(address _javiBrain) ERC20("Base Javi", "JAVI") Ownable(msg.sender) {
+        javiBrain = _javiBrain;
+        // Minting 1 Billion JAVI tokens (Total Intelligence Supply)
+        _mint(msg.sender, 1_000_000_000 * 10**decimals());
+    }
+
+    /**
+     * @notice Allows the AI Brain to reward users for valuable interactions.
+     */
+    function rewardInteraction(address _user, uint256 _amount) external {
+        require(msg.sender == javiBrain, "Only the Javi Brain can trigger rewards");
+        _transfer(owner(), _user, _amount);
+        emit IntelligenceShared(_user, _amount);
+    }
+
+    /**
+     * @notice Update the AI Brain address (for LLM model upgrades).
+     */
+    function updateBrain(address _newBrain) external onlyOwner {
+        javiBrain = _newBrain;
+    }
+}
